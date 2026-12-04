@@ -1,0 +1,445 @@
+*) .env -> Credentials ko chupane ke liye
+1. Create .env file
+
+2. Credentials details likho
+mongoDB_uri=mongodb+srv://ansariaftab2104_db_user:0oFVpjZca5D5XfZT@cohort3.9xb4bvz.mongodb.net/
+PORT=3000
+
+3. server.js -> Sabse top per likhna hain.
+require("dotenv").config()
+
+4. Connection String ki jagah uri aayega -> database.js ->
+await mongoose.connect(process.env.mongoDB_uri);
+
+5. port = 3000 hatt jayega -> server.js ->
+const port = process.env.PORT || 4000;
+app.listen(port, ()=>{
+    console.log(`Server is running on port ${port}`)
+})
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+
+CRUD Operation with MVC Folder Structure ->
+npm init 
+npm i express mongoose
+
+*) Basic connection -> code -
+
+const express = require("express")
+const app = express()
+app.use(express.json())
+
+app.get("/", (req, res)=>{
+    res.send("Your On Landing Page...")
+})
+
+let port = 3000;
+app.listen(port, ()=>{
+    console.log(`Server is running on port ${port}`)
+})
+
+
+*) Connection with MongoDB using mongoose -> code -
+
+// Solution for DNS problem -
+const dns = require("dns");
+dns.setServers(["8.8.8.8", "8.8.4.4"]);
+
+const express = require("express")
+const app = express()
+app.use(express.json())
+
+// require mongoose -
+const mongoose = require("mongoose")
+
+app.get("/", (req, res)=>{
+    res.send("Your On Landing Page...")
+})
+
+//Connection with DB code -
+const connectDb = async ()=>{
+   try {
+    await mongoose.connect(
+        "mongodb+srv://ansariaftab2104_db_user:0oFVpjZca5D5XfZT@cohort3.9xb4bvz.mongodb.net/"
+    )
+    console.log("MongoDB Connected")
+   } catch (error) {
+    console.log("Error while connecting with Database", error)
+   }
+}
+
+// callback function
+connectDb()
+
+let port = 3000;
+app.listen(port, ()=>{
+    console.log(`Server is running on port ${port}`)
+})
+
+*) Now following MVC folder structure :- 
+server.js -> Server run karta hain.
+app.js -> Saaari main functionality hold karta hain.
+routes -> Features / Collection.
+controller ->  feature / api ke logics.
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+Connecting with MongoDB -> Code -
+
+1. Create src folder 
+2. Create app.js file inside src folder -> Connection ko chorr kar sara functionality wala code iske ander aayega. app.js === functionality
+3. Now 1 error aayega app is not defined -> Solution - 1. import 2. export 
+4. Create config folder inside src folder 
+5. Inside config folder create database.js file 
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+Connecting with MongoDB -> Code -
+
+/*
+server.js -> code -
+const app = require("./src/app") // import/require
+
+let port = 3000;
+app.listen(port, ()=>{
+    console.log(`Server is running on port ${port}`)
+})
+
+app.js -> code -
+const dns = require("dns");
+dns.setServers(["8.8.8.8", "8.8.4.4"]);
+
+const express = require("express")
+const app = express()
+app.use(express.json())
+
+const mongoose = require("mongoose")
+
+app.get("/", (req, res)=>{
+    res.send("Your On Landing Page...")
+})
+
+const connectDb = async ()=>{
+   try {
+    await mongoose.connect(
+        "mongodb+srv://ansariaftab2104_db_user:0oFVpjZca5D5XfZT@cohort3.9xb4bvz.mongodb.net/"
+    )
+    console.log("MongoDB Connected")
+   } catch (error) {
+    console.log("Error while connecting with Database", error)
+   }
+}
+
+connectDb()
+
+module.exports = app; // export
+
+database.js file -> code -
+// 1. connectDb code ->
+const connectDb = async ()=>{
+   try {
+    await mongoose.connect(
+        "mongodb+srv://ansariaftab2104_db_user:0oFVpjZca5D5XfZT@cohort3.9xb4bvz.mongodb.net/"
+    )
+    console.log("MongoDB Connected")
+   } catch (error) {
+    console.log("Error while connecting with Database", error)
+   }
+}
+
+// 2. export 
+module.exports = connectDb 
+
+// 3. ctrl+space taaki main usko import kar sakun
+await mongoose.connect( // here - mongoose.connect
+
+4. app.js file ->
+connectDb() -> ctrl+space taaki main usko import kar sakun.
+const connectDb = require("./config/database"); // ye aayega 
+
+*/
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+Schema -> 
+
+*) Schema ->
+Schema jo ki aata hain mongoose se -
+
+What is Schema in MongoDB?
+A Schema defines the structure of your documents in a MongoDB collection.
+
+1. In simple words, Schema tells MongoDB:
+- Which fields should exist?
+- What data type should each field have?
+- Which fields are required?
+- What are the default values?
+- What validation rules should apply?
+In Node.js, we commonly create schemas using Mongoose.
+1. Real-life example
+Imagine you're creating a User Registration system.
+
+Every user should have:
+Field	Data Type
+name	String
+email	String
+age	Number
+password	String
+isActive	Boolean
+
+2. Understand the important terms
+Term	Meaning
+mongoose.Schema()	Creates a schema
+type	Defines data type
+required	Field must be provided
+unique	Creates a unique index
+default	Sets a default value
+mongoose.model()	Creates a model using schema
+
+*) Creating Schema ->
+1. Create models folder inside src folder
+2. Create notes.model.js -> Iska matlab notes naam ka ek model.js js file bani
+
+notes.model.js -> code - 4 Steps main ban jaata hain.
+// 1. require mongoose 
+const mongoose = require("mongoose")
+
+
+// 2. create Schema for notes -> Yaha hamne Schema aur model bana diya hain
+let notesSchema = new mongoose.Schema({ // new this is a keyword becouse schema is a class
+    title: {
+        type: String,
+        required: true,
+    },
+    description:{
+        type: String,
+        required: true, 
+        minlength: [10, "Minimum 20 characters are required"],
+    },
+})
+
+// 3. Now create model for schema jo mongoDB main collection banata hain.
+const notesModel = mongoose.model("notes", notesSchema)
+
+// 4. export 
+module.exports = notesModel
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+CRUD Strart -> 
+Create controllers folder inside src folder -> Controllers ka matlab Logics.
+Create notes.controller.js file inside controllers folder 
+
+
+Code ->
+notes.controller.js -> 
+C - Create -> code - 
+1. const createNotesController = Controller ka code jo yaha peaste hoga.
+2. module.exports = createNotesController;
+3. notesModel.create( -> notesModel.create ka reference 
+4. createNotesController -> createNotesController ka reference
+
+code -
+const notesModel = require("../models/notes.model")
+
+const createNotesController =  async (req, res)=>{
+    try {
+        let {title, description} = req.body
+    const newNotes = await notesModel.create({
+        title,
+        description,
+    })
+
+    return res.status(201).json({
+        message: "Notes Created Successfully",
+        data: newNotes,
+    })
+    } catch (error)  
+    {
+        return res.status(500).json({
+            message: "Internal server error"
+        })
+    }
+    
+
+    // res.send({
+    //     success: true,
+    //     message: "Notes Created Successfully",
+    //     data: newNotes,
+    // })
+}
+
+app.js code -
+app.post("/create", createNotesController)
+
+
+*) New api for Postman - POST -> http://localhost:3000/notes/create
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+Creating routes :- Her Feature ke liye ek route banta hain. jaise yaha notes feature ke liye bana gya hain.
+1. Create routes folder inside src folder
+2. Create notes.route.js file inside routes folder -> Yaha Notes ke liye route ban raha hain. 
+
+*) notes.route.js -> code - Is file main saari notes ki api hoone waali hain.
+// 1. express require 
+const express = require("express");
+const createNotesController = require("../controllers/notes.controller");
+
+// 2. Creating Router
+const router = express.Router()
+
+// 4. router se api banao aur usme controller laga do.
+router.post("/create", createNotesController)
+
+// 3. export 
+module.exports = router;
+
+// app.post("/create", createNotesController) // 5. app.post hatt jayega 
+
+*) app.js -> code -
+// 6. require/import notes.route.js
+const notesRoute = require("./routes/notes.route")
+
+// 7. path denge -> /notes ye 1 path hain jisme notesRoute naam ka page link hoo gya.
+app.use("/notes", notesRoute)
+
+***) app.js + route + controller === MVC folder structure
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+get - Read ->
+notes.controller.js -> code -
+// 1. get - Read controller ->
+const getAllNotesController =  async (req, res)=>{
+    try {
+        const allNotes = await notesModel.find()
+
+        return res.status(200).json({
+            message: "All notes fetched",
+            data: allNotes,
+        })
+    } catch (error)    {
+        return res.status(500).json({
+            message: "Internal server error"
+        })
+    }
+}
+
+// 2.
+module.exports = {
+    createNotesController,
+    getAllNotesController,
+};
+
+// 3. -> isse paile wala require hatado aur getAllNotesController per ctrl+space karke wapis require/import karo
+router.get("/allNotes", getAllNotesController)
+
+Postman url - GET http://localhost:3000/notes/
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+*) get Single ->
+1. Create router -
+notes.route.js -> code -
+router.get("/:id", getSingleController)
+
+2. Create controller ->
+code -
+
+// get - Read Single 
+const getSingleController = async (req, res)=>{
+    try {
+        let noteId = req.params.id
+
+        let singleNote = await notesModel.findById(noteId)
+
+        res.status(200).json({
+            message: "Note featch successfully",
+            data: singleNote,
+        })
+
+    } catch (error)   
+     {
+        return res.status(500).json({
+            message: "Internal server error"
+        })
+    }
+}
+
+3. export -> 
+   module.exports = {
+    getSingleController,
+};
+
+Postman url -> GET http://localhost:3000/notes/6b0efec925cf9e411a25ad8f
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+put - Update ->
+// 1.
+// put - Update via put
+router.put("/:id", updateNotesController)
+
+// 2. 
+// put - Update
+const updateNotesController = async (req, res) => {
+  try {
+    let noteId = req.params.id;
+    let body = req.body;
+    let updatedNote = await notesModel.findByIdAndUpdate(noteId, body, {new:true}); // noteId - Dunamic id ke liye, body - Puri information isme he hain, new:true - Postman main updated karne ke baad output per updated value dikhati hain.
+
+    return res.status(200).json({
+      message: "Note updated successfully",
+      data: updatedNote,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Internal server error",
+    });
+  }
+};
+
+// 3.
+module.exports = {
+  createNotesController,
+  getAllNotesController,
+  getSingleController,
+  updateNotesController,
+};
+
+Postman url -> PUT http://localhost:3000/notes/6b0efeb425cf9e411a25ad8e
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+delete - Delete 
+
+// 1. 
+// delete - Delete 
+router.delete("/:id", deleteNotesController)
+
+// 2. 
+// delete - Delete 
+const deleteNotesController = async (req, res)=>{
+   try {
+     let notesId = req.params.id
+
+    let deletedNotes = await notesModel.findByIdAndDelete(notesId)
+
+    return res.status(200).json({
+        message: "Note Deleted Successfully",
+        // data: deletedNotes,
+    })
+   } catch (error) {
+    return res.status(500).json({
+        message: "Internal server error",
+    })
+   }
+}
+
+// 3.
+module.exports = {
+  createNotesController,
+  getAllNotesController,
+  getSingleController,
+  updateNotesController,
+  deleteNotesController,
+};
+
+Postman url -> DELETE http://localhost:3000/notes/6b0efee825cf9e411a25ad90
