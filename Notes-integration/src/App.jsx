@@ -131,6 +131,7 @@ import React, { useEffect, useState } from "react";
 
 // import axios
 import axios from "axios";
+import NoteCard from "./components/NoteCard";
 
 const App = () => {
   // Here we are using Two way bindding ->
@@ -182,7 +183,7 @@ const App = () => {
   // 2.
   useEffect(() => {
     getAllNotes();
-  }, []);
+  }, [allNotes]);
 
   return (
     <div className="bg-zinc-900 w-full min-h-screen p-10">
@@ -215,7 +216,11 @@ const App = () => {
         />
       </form>
 
-      
+      <div className="flex gap-5 flex-wrap mt-5">
+        {allNotes.map((val) => (
+          <NoteCard key={val._id} note={val} />
+        ))}
+      </div>
     </div>
   );
 };
